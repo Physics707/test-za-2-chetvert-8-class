@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест (Термодинамика + Электростатика) — 10 вопросов</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel (для JSX в одном файле) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Небольшие улучшения читабельности на тёмной теме */
+    html, body { background: #0b1220; }
+    .card { background: rgba(17, 24, 39, .75); border: 1px solid rgba(148, 163, 184, .18); }
+    .glow { box-shadow: 0 0 0 1px rgba(34, 211, 238, .25), 0 10px 30px rgba(0,0,0,.35); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+
+<body class="text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useRef, useState } = React;
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function safeKey(s) {
+      return (s || "").trim().toLowerCase().replace(/\s+/g, "_");
+    }
+
+    function clamp(n, a, b) {
+      return Math.max(a, Math.min(b, n));
+    }
+
+    function App() {
+      // -----------------------------
+      // НАСТРОЙКА: URL веб-приложения GAS
+      // -----------------------------
+      const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwOXn_kVUmCRIZljEVk_Oa_OcZmaKVm0uL5qywti8bKvKYRAMoCOwRo-YJHs8wBbSEQ/exec";
+
+      // -----------------------------
+      // ДАННЫЕ ТЕСТА (10 вопросов)
+      // 7 тестовых + 3 числовых (целое число)
+      // Формулы в тексте не показываем — только слова.
+      // -----------------------------
+      const bank = useMemo(() => ({
+        "Вариант 1": [
+          // 7 теоретических (MCQ)
+          {
+            id: "v1_q1",
+            type: "mcq",
+            topic: "Первый закон термодинамики",
+            text: "Какое утверждение верно для первого закона термодинамики?",
+            options: [
+              "Внутренняя энергия уменьшается только при теплообмене",
+              "Изменение внутренней энергии связано с теплопередачей и работой",
+              "Работа всегда равна полученному теплу",
+              "Тепло не может переходить от холодного к горячему"
+            ],
+            answer: 1
+          },
+          {
+            id: "v1_q2",
+            type: "mcq",
+            topic: "Работа газа и пара",
+            text: "От чего зависит работа газа при расширении под постоянным давлением?",
+            options: [
+              "Только от температуры газа",
+              "Только от массы газа",
+              "От давления и изменения объёма",
+              "Только от изменения внутренней энергии"
+            ],
+            answer: 2
+          },
+          {
+            id: "v1_q3",
+            type: "mcq",
+            topic: "Второй закон термодинамики",
+            text: "Какое явление лучше всего отражает необратимость тепловых процессов?",
+            options: [
+              "Самопроизвольное охлаждение горячего тела в комнате",
+              "Сжатие газа поршнем при приложении силы",
+              "Подъём груза лебёдкой",
+              "Нагревание спирали током"
+            ],
+            answer: 0
+          },
+          {
+            id: "v1_q4",
+            type: "mcq",
+            topic: "Тепловые двигатели и КПД",
+            text: "Что показывает коэффициент полезного действия (КПД) теплового двигателя?",
+            options: [
+              "Долю подведённой энергии, превратившуюся в полезную работу",
+              "Количество теплоты, полученной холодильником",
+              "Скорость нагревания рабочего тела",
+              "Температуру нагревателя"
+            ],
+            answer: 0
+          },
+          {
+            id: "v1_q5",
+            type: "mcq",
+            topic: "Экологические проблемы тепловых машин",
+            text: "Какой фактор чаще всего относится к экологическим проблемам при использовании тепловых машин?",
+            options: [
+              "Снижение плотности воздуха",
+              "Выбросы продуктов сгорания и загрязнение атмосферы",
+              "Увеличение массы топлива при сгорании",
+              "Полное отсутствие тепловых потерь"
+            ],
+            answer: 1
+          },
+          {
+            id: "v1_q6",
+            type: "mcq",
+            topic: "Электризация. Проводники и диэлектрики",
+            text: "Какое утверждение верно для проводников и диэлектриков?",
+            options: [
+              "В диэлектриках свободные заряды легко перемещаются по всему объёму",
+              "В проводниках электрические заряды практически неподвижны",
+              "В проводниках свободные заряды могут перемещаться, в диэлектриках — нет",
+              "Диэлектрики всегда имеют только положительный заряд"
+            ],
+            answer: 2
+          },
+          {
+            id: "v1_q7",
+            type: "mcq",
+            topic: "Закон сохранения заряда. Элементарный заряд",
+            text: "Что верно относительно закона сохранения электрического заряда?",
+            options: [
+              "Заряд может самопроизвольно исчезать в замкнутой системе",
+              "Алгебраическая сумма зарядов в замкнутой системе остаётся постоянной",
+              "Заряд появляется только при нагревании",
+              "Заряд зависит от скорости движения тела"
+            ],
+            answer: 1
+          },
+
+          // 3 расчетных (целое число, формулы не показываем)
+          {
+            id: "v1_q8",
+            type: "number",
+            topic: "Работа газа",
+            text: "Газ расширяется при постоянном давлении 200 кПа. Объём увеличился на 3 литра. Найдите работу газа в джоулях (округлить до целого).",
+            // скрытая формула: A = p * ΔV, p в Па, ΔV в м³
+            computeAnswer: () => {
+              const p = 200000;         // Па
+              const dV = 3e-3;          // 3 л = 0.003 м³
+              const A = p * dV;         // 600 Дж
+              return Math.round(A);
+            }
+          },
+          {
+            id: "v1_q9",
+            type: "number",
+            topic: "КПД теплового двигателя",
+            text: "Тепловой двигатель получил от нагревателя 900 Дж и совершил полезную работу 270 Дж. Найдите КПД в процентах (целое число).",
+            // скрытая формула: η = A / Qh * 100%
+            computeAnswer: () => {
+              const Qh = 900;
+              const A = 270;
+              const eta = (A / Qh) * 100; // 30%
+              return Math.round(eta);
+            }
+          },
+          {
+            id: "v1_q10",
+            type: "number",
+            topic: "Закон Кулона. Взаимодействие зарядов",
+            text: "Два точечных заряда 2 нКл и 3 нКл находятся на расстоянии 3 см. Найдите силу взаимодействия в наноньютонах (целое число).",
+            // скрытая формула: F = k q1 q2 / r^2
+            // k=9e9, q в Кл, r в м; затем в нН: *1e9
+            computeAnswer: () => {
+              const k = 9e9;
+              const q1 = 2e-9;
+              const q2 = 3e-9;
+              const r = 0.03;
+              const F = k * q1 * q2 / (r * r); // Н
+              const nN = F * 1e9; // нН
+              return Math.round(nN);
+            }
+          }
+        ],
+
+        "Вариант 2": [
+          // 7 теоретических (MCQ)
+          {
+            id: "v2_q1",
+            type: "mcq",
+            topic: "Первый закон термодинамики",
+            text: "Какая ситуация соответствует увеличению внутренней энергии вещества?",
+            options: [
+              "Тело охлаждают без теплообмена с окружающей средой",
+              "Тело получает тепло и при этом не совершает работу",
+              "Газ расширяется и охлаждается без теплообмена",
+              "Тело совершает работу, не получая тепла"
+            ],
+            answer: 1
+          },
+          {
+            id: "v2_q2",
+            type: "mcq",
+            topic: "Необратимость. Второй закон",
+            text: "Какое утверждение наиболее близко к смыслу второго закона термодинамики?",
+            options: [
+              "Теплота самопроизвольно переходит от холодного к горячему",
+              "Невозможен двигатель, полностью превращающий полученное тепло в работу",
+              "Можно получить работу без затрат энергии",
+              "Температура всегда растёт при расширении газа"
+            ],
+            answer: 1
+          },
+          {
+            id: "v2_q3",
+            type: "mcq",
+            topic: "Тепловые двигатели",
+            text: "Что обязательно нужно тепловому двигателю для работы циклом?",
+            options: [
+              "Только нагреватель",
+              "Только холодильник",
+              "Нагреватель и холодильник",
+              "Только идеальный газ"
+            ],
+            answer: 2
+          },
+          {
+            id: "v2_q4",
+            type: "mcq",
+            topic: "Экология тепловых машин",
+            text: "Какое действие снижает вред от тепловых электростанций?",
+            options: [
+              "Увеличение сжигания топлива",
+              "Использование фильтров и очистка выбросов",
+              "Повышение температуры дымовых газов",
+              "Отказ от теплообменников"
+            ],
+            answer: 1
+          },
+          {
+            id: "v2_q5",
+            type: "mcq",
+            topic: "Электризация тел",
+            text: "Какой способ электризации связан с переносом электронов при трении?",
+            options: [
+              "Электризация трением",
+              "Электризация нагреванием",
+              "Электризация магнитом",
+              "Электризация давлением"
+            ],
+            answer: 0
+          },
+          {
+            id: "v2_q6",
+            type: "mcq",
+            topic: "Электрическое поле. Напряжённость",
+            text: "Напряжённость электрического поля в точке — это величина, которая характеризует…",
+            options: [
+              "массу заряда",
+              "силу, действующую на единичный положительный заряд",
+              "температуру заряда",
+              "работу тока в проводнике"
+            ],
+            answer: 1
+          },
+          {
+            id: "v2_q7",
+            type: "mcq",
+            topic: "Потенциал. Разность потенциалов. Конденсатор",
+            text: "Какой прибор предназначен для накопления электрического заряда и энергии электрического поля?",
+            options: [
+              "Реостат",
+              "Амперметр",
+              "Конденсатор",
+              "Трансформатор"
+            ],
+            answer: 2
+          },
+
+          // 3 расчетных (целое число)
+          {
+            id: "v2_q8",
+            type: "number",
+            topic: "Работа газа",
+            text: "Газ расширяется при постоянном давлении 150 кПа. Объём увеличился на 4 литра. Найдите работу газа в джоулях (округлить до целого).",
+            computeAnswer: () => {
+              const p = 150000;   // Па
+              const dV = 4e-3;    // м³
+              const A = p * dV;   // 600 Дж
+              return Math.round(A);
+            }
+          },
+          {
+            id: "v2_q9",
+            type: "number",
+            topic: "КПД теплового двигателя",
+            text: "Двигатель получил от нагревателя 1200 Дж и совершил полезную работу 360 Дж. Найдите КПД в процентах (целое число).",
+            computeAnswer: () => {
+              const Qh = 1200;
+              const A = 360;
+              return Math.round((A / Qh) * 100); // 30%
+            }
+          },
+          {
+            id: "v2_q10",
+            type: "number",
+            topic: "Закон Кулона",
+            text: "Два заряда 5 нКл и 5 нКл находятся на расстоянии 5 см. Найдите силу взаимодействия в наноньютонах (целое число).",
+            computeAnswer: () => {
+              const k = 9e9;
+              const q1 = 5e-9;
+              const q2 = 5e-9;
+              const r = 0.05;
+              const F = k * q1 * q2 / (r * r);
+              return Math.round(F * 1e9); // нН
+            }
+          }
+        ]
+      }), []);
+
+      // UI state
+      const [stage, setStage] = useState("start"); // start | test | done
+      const [fio, setFio] = useState("");
+      const [klass, setKlass] = useState("8Г");
+      const [variant, setVariant] = useState("Вариант 1");
+      const [agree, setAgree] = useState(false);
+
+      const [attemptNo, setAttemptNo] = useState(1);
+      const [attemptId, setAttemptId] = useState("");
+      const [startedAt, setStartedAt] = useState("");
+      const [endedAt, setEndedAt] = useState("");
+      const [endedReason, setEndedReason] = useState(""); // finished | anti-cheat | manual-end
+
+      const [index, setIndex] = useState(0);
+      const [answers, setAnswers] = useState({}); // {questionId: value}
+      const [score, setScore] = useState(0);
+
+      // per-question timer (90s)
+      const [timeLeft, setTimeLeft] = useState(90);
+      const timerRef = useRef(null);
+
+      const questions = bank[variant];
+      const current = questions[index];
+
+      // ---- anti-cheat
+      const endedRef = useRef(false);
+
+      function stopTimer() {
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        setTimeLeft(90);
+        timerRef.current = setInterval(() => {
+          setTimeLeft((t) => {
+            if (t <= 1) {
+              // время вышло — автоматически переходим дальше
+              stopTimer();
+              nextQuestion();
+              return 0;
+            }
+            return t - 1;
+          });
+        }, 1000);
+      }
+
+      function calcScore(finalAnswers, variantName) {
+        const qs = bank[variantName];
+        let s = 0;
+        for (const q of qs) {
+          const v = finalAnswers[q.id];
+          if (q.type === "mcq") {
+            if (typeof v === "number" && v === q.answer) s += 1;
+          } else if (q.type === "number") {
+            const correct = q.computeAnswer();
+            const userVal = Number(v);
+            if (Number.isInteger(userVal) && userVal === correct) s += 1;
+          }
+        }
+        return s;
+      }
+
+      function buildPayload(reason, finalAnswers) {
+        const payload = {
+          type: "quiz_attempt",
+          createdAt: nowISO(),
+          testTitle: "Тест: Термодинамика + Электростатика (10 вопросов)",
+          fio: fio.trim(),
+          className: klass,
+          variant,
+          attemptNo,
+          attemptId,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          endedReason: reason,
+          score: calcScore(finalAnswers, variant),
+          maxScore: 10,
+          answers: finalAnswers
+        };
+        return payload;
+      }
+
+      async function submitAttempt(reason, finalAnswers) {
+        // защита от повторной отправки
+        if (endedRef.current) return;
+        endedRef.current = true;
+
+        stopTimer();
+
+        const endTime = new Date().toISOString();
+        setEndedAt(endTime);
+        setEndedReason(reason);
+
+        const finalScore = calcScore(finalAnswers, variant);
+        setScore(finalScore);
+
+        const payload = { ...buildPayload(reason, finalAnswers), endedAt: endTime, score: finalScore };
+
+        // Отправка в Google Apps Script (если URL задан)
+        if (SUBMIT_URL && SUBMIT_URL.startsWith("http")) {
+          try {
+            await fetch(SUBMIT_URL, {
+              method: "POST",
+              mode: "cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+          } catch (e) {
+            // Ничего не показываем как "подсказку", но в консоли будет
+            console.warn("Submit failed:", e);
+          }
+        }
+
+        setStage("done");
+      }
+
+      function antiCheatEnd() {
+        if (stage !== "test") return;
+        const finalAnswers = { ...answers };
+        submitAttempt("anti-cheat", finalAnswers);
+      }
+
+      useEffect(() => {
+        if (stage !== "test") return;
+
+        const onVisibility = () => {
+          if (document.visibilityState === "hidden") {
+            antiCheatEnd();
+          }
+        };
+        const onBlur = () => antiCheatEnd();
+
+        document.addEventListener("visibilitychange", onVisibility);
+        window.addEventListener("blur", onBlur);
+
+        return () => {
+          document.removeEventListener("visibilitychange", onVisibility);
+          window.removeEventListener("blur", onBlur);
+        };
+      }, [stage, answers]);
+
+      // timer lifecycle
+      useEffect(() => {
+        if (stage === "test") startTimer();
+        return () => stopTimer();
+      }, [stage, index]);
+
+      // prevent accidental refresh/back leaving (soft)
+      useEffect(() => {
+        const onBeforeUnload = (e) => {
+          if (stage === "test") {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        };
+        window.addEventListener("beforeunload", onBeforeUnload);
+        return () => window.removeEventListener("beforeunload", onBeforeUnload);
+      }, [stage]);
+
+      function nextQuestion() {
+        // Переход дальше без подсказки "верно/неверно"
+        if (index >= questions.length - 1) {
+          const finalAnswers = { ...answers };
+          submitAttempt("finished", finalAnswers);
+          return;
+        }
+        setIndex((i) => i + 1);
+      }
+
+      function startTest() {
+        const f = fio.trim();
+        if (!f || !agree) return;
+
+        // attempt number in localStorage by (fio+class+variant+testTitle)
+        const key = `attempt_${safeKey(f)}_${safeKey(klass)}_${safeKey(variant)}_thermo_electro_10q`;
+        const prev = Number(localStorage.getItem(key) || "0");
+        const next = (Number.isFinite(prev) ? prev : 0) + 1;
+        localStorage.setItem(key, String(next));
+        setAttemptNo(next);
+
+        // ids/timestamps
+        const id = `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+        setAttemptId(id);
+
+        const st = new Date().toISOString();
+        setStartedAt(st);
+
+        // reset state
+        endedRef.current = false;
+        setIndex(0);
+        setAnswers({});
+        setScore(0);
+        setEndedAt("");
+        setEndedReason("");
+
+        setStage("test");
+      }
+
+      const progress = Math.round(((index + 1) / questions.length) * 100);
+
+      function renderStart() {
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="w-full max-w-3xl card glow rounded-2xl p-6 md:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h1 className="text-xl md:text-2xl font-bold tracking-tight">
+                    Тест: Термодинамика + Электростатика
+                  </h1>
+                  <p className="text-slate-300 mt-2">
+                    10 вопросов • 7 тестовых + 3 расчётных • 90 секунд на каждый вопрос
+                  </p>
+                </div>
+                <span className="mono text-xs text-slate-300 bg-slate-900/60 border border-slate-700/40 rounded-lg px-3 py-2">
+                  Dark • React • Tailwind
+                </span>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="md:col-span-2">
+                  <label className="block text-sm text-slate-300 mb-1">ФИ (обязательно)</label>
+                  <input
+                    className="w-full rounded-xl bg-slate-950/60 border border-slate-700/40 px-4 py-3 outline-none focus:ring-2 focus:ring-cyan-400/40"
+                    placeholder=""
+                    value={fio}
+                    onChange={(e) => setFio(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-300 mb-1">Класс</label>
+                  <select
+                    className="w-full rounded-xl bg-slate-950/60 border border-slate-700/40 px-4 py-3 outline-none focus:ring-2 focus:ring-cyan-400/40"
+                    value={klass}
+                    onChange={(e) => setKlass(e.target.value)}
+                  >
+                    {["8Г"].map(c => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-sm text-slate-300 mb-1">Вариант</label>
+                  <select
+                    className="w-full rounded-xl bg-slate-950/60 border border-slate-700/40 px-4 py-3 outline-none focus:ring-2 focus:ring-cyan-400/40"
+                    value={variant}
+                    onChange={(e) => setVariant(e.target.value)}
+                  >
+                    {Object.keys(bank).map(v => (
+                      <option key={v} value={v}>{v}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="md:col-span-2 card rounded-2xl p-4 border border-slate-700/40 bg-slate-950/30">
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      className="mt-1 accent-cyan-400 w-5 h-5"
+                      checked={agree}
+                      onChange={(e) => setAgree(e.target.checked)}
+                    />
+                    <div>
+                      <p className="font-semibold text-slate-100">Дисклеймер и правила</p>
+                      <ul className="text-sm text-slate-300 mt-1 list-disc ml-5 space-y-1">
+                        <li>Нельзя сворачивать вкладку / переключаться — попытка завершится автоматически.</li>
+                        <li>90 секунд на каждый вопрос, по истечении времени — автоматический переход дальше.</li>
+                        <li>Подсказок «верно/неверно» нет. Кнопки «Назад» нет.</li>
+                        <li>Результат (ФИ, класс, вариант, баллы, номер попытки) будет отправлен.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+                <div className="text-sm text-slate-300">
+                  Темы: 1-й/2-й закон термодинамики, работа газа, КПД двигателей, экология тепловых машин,
+                  электризация, закон сохранения заряда, закон Кулона, поле, потенциал, конденсатор.
+                </div>
+
+                <button
+                  onClick={startTest}
+                  disabled={!fio.trim() || !agree}
+                  className="rounded-xl px-5 py-3 font-semibold bg-cyan-400/90 text-slate-950 hover:bg-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Начать тест
+                </button>
+              </div>
+
+              <div className="mt-4 text-xs text-slate-500">
+                Если нужно: после настройки Google Apps Script вставь ссылку Web App в <span className="mono">SUBMIT_URL</span>.
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function renderTest() {
+        const q = current;
+        const isMCQ = q.type === "mcq";
+        const isNum = q.type === "number";
+
+        const saved = answers[q.id];
+        const canNext = isMCQ ? (typeof saved === "number") : (String(saved ?? "").trim().length > 0);
+
+        const mm = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+        const ss = String(timeLeft % 60).padStart(2, "0");
+
+        return (
+          <div className="min-h-screen p-4 md:p-8">
+            <div className="max-w-4xl mx-auto">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="card rounded-2xl p-4 glow">
+                  <div className="text-sm text-slate-300">
+                    <span className="font-semibold text-slate-100">{fio}</span>{" "}
+                    <span className="text-slate-400">•</span>{" "}
+                    {klass} <span className="text-slate-400">•</span> {variant}{" "}
+                    <span className="text-slate-400">•</span>{" "}
+                    Попытка: <span className="mono">{attemptNo}</span>
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1">
+                    Вопрос {index + 1} из {questions.length} • {q.topic}
+                  </div>
+                </div>
+
+                <div className="card rounded-2xl p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs text-slate-400">Таймер вопроса</div>
+                    <div className="mono text-lg font-bold text-cyan-300">{mm}:{ss}</div>
+                  </div>
+                  <div className="w-40">
+                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="h-2 bg-cyan-400/90" style={{ width: progress + "%" }}></div>
+                    </div>
+                    <div className="text-xs text-slate-400 mt-1">{progress}%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 card glow rounded-2xl p-6">
+                <h2 className="text-lg md:text-xl font-bold">{q.text}</h2>
+
+                {isMCQ && (
+                  <div className="mt-5 grid grid-cols-1 gap-3">
+                    {q.options.map((opt, i) => {
+                      const selected = saved === i;
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => setAnswers(a => ({ ...a, [q.id]: i }))}
+                          className={[
+                            "text-left rounded-xl px-4 py-3 border transition",
+                            selected
+                              ? "border-cyan-300/70 bg-cyan-400/10"
+                              : "border-slate-700/40 bg-slate-950/30 hover:bg-slate-900/40"
+                          ].join(" ")}
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className={[
+                              "mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center",
+                              selected ? "border-cyan-300 bg-cyan-300/20" : "border-slate-600"
+                            ].join(" ")}>
+                              {selected ? "✓" : ""}
+                            </span>
+                            <span className="text-slate-100">{opt}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {isNum && (
+                  <div className="mt-5">
+                    <label className="block text-sm text-slate-300 mb-2">
+                      Введите целое число (без единиц):
+                    </label>
+                    <input
+                      inputMode="numeric"
+                      className="w-full md:w-72 rounded-xl bg-slate-950/60 border border-slate-700/40 px-4 py-3 outline-none focus:ring-2 focus:ring-cyan-400/40 mono"
+                      placeholder="Например: 600"
+                      value={saved ?? ""}
+                      onChange={(e) => {
+                        // Разрешаем только знак и цифры
+                        const v = e.target.value.replace(/[^\d-]/g, "");
+                        setAnswers(a => ({ ...a, [q.id]: v }));
+                      }}
+                    />
+                    <div className="text-xs text-slate-500 mt-2">
+                      Подсказок нет — просто ответ.
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <div className="text-xs text-slate-500">
+                    Важно: при переключении вкладки/сворачивании тест завершится как попытка.
+                  </div>
+
+                  <button
+                    onClick={nextQuestion}
+                    disabled={!canNext}
+                    className="rounded-xl px-5 py-3 font-semibold bg-cyan-400/90 text-slate-950 hover:bg-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {index === questions.length - 1 ? "Завершить" : "Далее"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 text-xs text-slate-600">
+                (Технически) Формулы скрыты и используются только для проверки расчётных ответов.
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function renderDone() {
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="w-full max-w-3xl card glow rounded-2xl p-6 md:p-8">
+              <h1 className="text-xl md:text-2xl font-bold">Тест завершён</h1>
+
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-slate-950/40 border border-slate-700/40 p-4">
+                  <div className="text-sm text-slate-400">ФИ</div>
+                  <div className="text-lg font-semibold">{fio}</div>
+                </div>
+                <div className="rounded-2xl bg-slate-950/40 border border-slate-700/40 p-4">
+                  <div className="text-sm text-slate-400">Класс • Вариант • Попытка</div>
+                  <div className="text-lg font-semibold">{klass} • {variant} • {attemptNo}</div>
+                </div>
+                <div className="rounded-2xl bg-slate-950/40 border border-slate-700/40 p-4">
+                  <div className="text-sm text-slate-400">Баллы</div>
+                  <div className="text-2xl font-bold text-cyan-300 mono">{score} / 10</div>
+                </div>
+                <div className="rounded-2xl bg-slate-950/40 border border-slate-700/40 p-4">
+                  <div className="text-sm text-slate-400">Причина завершения</div>
+                  <div className="text-lg font-semibold">
+                    {endedReason === "anti-cheat" ? "Античит (смена вкладки/сворачивание)" :
+                     endedReason === "finished" ? "Обычное завершение" : endedReason}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 text-xs text-slate-500">
+                Время начала: <span className="mono">{startedAt}</span><br/>
+                Время завершения: <span className="mono">{endedAt}</span><br/>
+                ID попытки: <span className="mono">{attemptId}</span>
+              </div>
+
+              <div className="mt-6 text-sm text-slate-400">
+                Можно закрыть вкладку.
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <>
+          {stage === "start" && renderStart()}
+          {stage === "test" && renderTest()}
+          {stage === "done" && renderDone()}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
